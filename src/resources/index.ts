@@ -56,7 +56,11 @@ export type {
     NumbersSlotDTO,
     NumbersResponseDTO,
     UpdateNumberRequest,
-    RequestNumberRequest
+    RequestNumberRequest,
+    RequestNumberResponse,
+    NumberRequest,
+    NumberSyncResponse,
+    NumberWarming
 } from './numbers/model';
 
 export { OptOuts } from './opt-outs';

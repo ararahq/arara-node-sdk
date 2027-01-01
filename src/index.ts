@@ -71,6 +71,10 @@ export type {
     NumbersResponseDTO,
     UpdateNumberRequest,
     RequestNumberRequest,
+    RequestNumberResponse,
+    NumberRequest,
+    NumberSyncResponse,
+    NumberWarming,
 
     CreateWhatsAppSmartLinkRequest,
     UpdateWhatsAppSmartLinkRequest,

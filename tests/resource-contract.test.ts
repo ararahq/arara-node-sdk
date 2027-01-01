@@ -1,6 +1,7 @@
 import axios, { AxiosResponse } from 'axios';
 import { Contacts } from '../src/resources/contacts';
-import type { ContactMessageItem } from '../src';
+import { Numbers } from '../src/resources/numbers';
+import type { ContactMessageItem, NumberCardDTO, NumbersSlotDTO } from '../src';
 
 function recording(urls: string[]) {
     return axios.create({
@@ -29,6 +30,24 @@ describe('contacts contract', () => {
 
     it('should type the shared contacts and times of a message', () => {
         const read = (item: ContactMessageItem) => [item.contacts, item.times.deliveredAt];
+
+        expect(read).toBeInstanceOf(Function);
+    });
+});
+
+describe('numbers contract', () => {
+    it('should type the card, the slot and the answers of each action', () => {
+        const read = async (card: NumberCardDTO, slot: NumbersSlotDTO, numbers: Numbers) => {
+            const deleted: void = await numbers.delete(card.id);
+            const requested = await numbers.request({});
+            const warming = await numbers.warming(card.id);
+            const synced = await numbers.sync(card.id);
+            const [listed] = await numbers.listRequests();
+            return [
+                card.deliveredLast30d, card.provisionedByArara, card.wabaId, card.isCoexistence, card.paidThroughAt,
+                slot.included, deleted, requested.requestId, warming.recommendedDailySends, synced.matched, listed.fulfilledAt
+            ];
+        };
 
         expect(read).toBeInstanceOf(Function);
     });
