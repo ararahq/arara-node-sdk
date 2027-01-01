@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { AraraError, AraraErrorParams, AuthenticationError, PlanFeatureLockedError } from './errors';
 
 export const DEFAULT_MAX_RETRIES = 3;
@@ -16,6 +16,7 @@ const IDEMPOTENCY_KEY_HEADER = 'Idempotency-Key';
 const SAFE_METHODS = new Set(['get', 'head', 'options', 'put', 'delete']);
 const KEYED_REPLAY_METHOD = 'post';
 const ERROR_CODE_SHAPE = /^[A-Za-z0-9_.-]+$/;
+const MARKETING_FREQUENCY_CODE = 'MARKETING_FREQUENCY_EXCEEDED';
 const RESOURCE_FORBIDDEN_CODE = 'RESOURCE_FORBIDDEN';
 const MESSAGE_BY_ID_PATH = /^(?:https?:\/\/[^/]+)?(?:\/api)?\/v1\/messages\/[^/?]+(?:\?.*)?$/;
 
@@ -162,11 +163,26 @@ export function isReplayableRequest(config: InternalAxiosRequestConfig): boolean
 }
 
 export function isRetryableError(error: AxiosError): boolean {
+    if (error.code === AxiosError.ERR_CANCELED) {
+        return false;
+    }
     if (!error.response) {
         return true;
     }
     const status = error.response.status;
-    return status === RATE_LIMIT_STATUS || status >= SERVER_ERROR_THRESHOLD;
+    if (status === RATE_LIMIT_STATUS) {
+        return isShortRateLimit(error.response);
+    }
+    return status >= SERVER_ERROR_THRESHOLD;
+}
+
+/** Limits that last hours, or that only a human should decide to repeat, go back to the caller. */
+function isShortRateLimit(response: AxiosResponse): boolean {
+    if (parseErrorEnvelope(response.data).code === MARKETING_FREQUENCY_CODE) {
+        return false;
+    }
+    const retryAfter = parseRetryAfterSeconds(response.headers?.['retry-after']);
+    return retryAfter === undefined || retryAfter * 1000 <= MAX_RETRY_DELAY_MS;
 }
 
 export function computeRetryDelayMs(attempt: number, retryAfterSeconds?: number): number {
