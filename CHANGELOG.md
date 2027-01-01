@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.1 (2027-01-01)
+
+Requires `axios` ^1.23.0 and refreshes the dependencies. No code changes.
+
 ## 3.0.0 (2026-12-31)
 
 ### Permissions
