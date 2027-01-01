@@ -159,4 +159,5 @@ export { Templates } from './resources/templates';
 export { Media } from './resources/media';
 
 export { WebhookUtils } from './utils/webhook-utils';
+export type { WebhookSignatureInput } from './utils/webhook-utils';
 export { AraraError, AuthenticationError, PlanFeatureLockedError } from './errors';
