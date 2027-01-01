@@ -12,7 +12,7 @@ export const MAX_BATCH_SIZE = 1000;
 
 export class Messages extends BaseResource {
     /**
-     * Send a WhatsApp message. Always carries an Idempotency-Key (caller or generated),
+     * Send a WhatsApp, SMS or email message. Always carries an Idempotency-Key (caller or generated),
      * so automatic retries never duplicate the send.
      * POST /v1/messages
      */

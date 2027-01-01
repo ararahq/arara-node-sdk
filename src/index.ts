@@ -23,6 +23,8 @@ export type {
     SendMessageRequest,
     SendMessageOptions,
     MessageResponse,
+    MessageStatus,
+    MessageTimes,
     BatchMessageItem,
     BatchMessageRequest,
     BatchMessageResponse,
