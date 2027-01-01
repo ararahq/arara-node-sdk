@@ -1,5 +1,33 @@
 # Changelog
 
+## 3.0.0 (2026-12-31)
+
+Aligns the SDK with the API contract.
+
+### Breaking
+
+- **Webhook events**: removed `WebhookUtils.isRevenueRecoveryEvent`, `RevenueRecoveryData`, `RevenueRecoveryWebhookEvent` and `AbacatePayWebhookEvent`; the API does not emit those events. `MessageStatusData` and `InboundMessageData` now mirror the payloads (`messageId` is optional and nullable, use `id`).
+- **`campaigns.create`** no longer accepts `abTest` (`CampaignAbConfig` removed); the API refuses it.
+- **`numbers.delete`** returns `void` (the API answers 204). The other number methods return typed answers instead of `Record<string, unknown>`.
+- **`templates.create`** returns the full `Template`; `TemplateStatus.category` is nullable.
+- **Errors**: a 403 written by an API handler as `{ "error": "text" }` is now a plain `AraraError`, not `AuthenticationError`.
+- **Retries**: `429` with `Retry-After` above 30 seconds, and `MARKETING_FREQUENCY_EXCEEDED`, are no longer retried.
+- Response types gained required fields (`MessageResponse.channel`, `providerErrorCode`, `times`; number, campaign, template and wallet fields).
+
+### Added
+
+- `WebhookUtils.verifySignature` for `X-Arara-Signature`.
+- `messages.send`: `channel` (`sms`, `email`), `subject`, `html`, `replyToEmail`, `mediaUrl`, `scheduledAt`; `sendBatch` accepts `sender`.
+- `messages.listByBatch(batchId)` and `media.upload`.
+- `campaigns.estimate(templateName, count, sender?)`, `wallet.transactions` period filter, reply with `mediaUrl`.
+
+### Fixed
+
+- Error messages and codes of every API error body shape.
+- Canceled requests are not retried.
+- Contact phones are URL-encoded.
+- `media_url` is no longer marked as deprecated.
+
 ## 2.0.1 (2026-11-15)
 
 Package description and README aligned with the current AraraHQ description. No code changes.
