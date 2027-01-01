@@ -2,12 +2,11 @@ export * from './config';
 export * from './resources';
 export type {
     AraraWebhookEnvelope,
-    RevenueRecoveryData,
     MessageStatusData,
     InboundMessageData,
-    RevenueRecoveryWebhookEvent,
     MessageStatusWebhookEvent,
     InboundMessageWebhookEvent,
-    AbacatePayWebhookEvent,
+    OtherWebhookEventName,
+    OtherWebhookEvent,
     AraraWebhookEvent
 } from './resources/webhooks/model';

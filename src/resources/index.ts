@@ -92,9 +92,13 @@ export type {
 } from './wallet/model';
 
 export type {
-    RevenueRecoveryWebhookEvent,
-    AbacatePayWebhookEvent,
+    AraraWebhookEnvelope,
+    MessageStatusData,
+    InboundMessageData,
     MessageStatusWebhookEvent,
+    InboundMessageWebhookEvent,
+    OtherWebhookEventName,
+    OtherWebhookEvent,
     AraraWebhookEvent
 } from './webhooks/model';
 

@@ -1,42 +1,84 @@
 export interface AraraWebhookEnvelope<T> {
     event: string;
+    apiVersion: string;
     data: T;
     timestamp: string;
     organizationId: string;
 }
 
-export interface RevenueRecoveryData {
-    name?: string;
-    phone: string;
-    total?: number;
-    checkout_url?: string;
-    minutes_without_payment?: number;
-    pix_qr_code?: string;
-}
+export type OtherWebhookEventName =
+    | 'message.echo'
+    | 'message.flow_reply'
+    | 'message.link_clicked'
+    | 'template.updated'
+    | 'template.category_changed'
+    | 'template.quality_updated'
+    | 'number.status'
+    | 'number.tier_updated'
+    | 'number.name_status'
+    | 'account.review'
+    | 'account.capability'
+    | 'charge.pending'
+    | 'charge.paid'
+    | 'charge.failed'
+    | 'charge.canceled'
+    | 'charge.expired'
+    | 'charge.sent'
+    | 'campaign.completed'
+    | 'conversation.needs_human'
+    | 'attendance.closed'
+    | 'attendance.reopened'
+    | 'webhook.test';
 
 export interface MessageStatusData {
-    messageId: string;
-    status: 'queued' | 'processing' | 'sent' | 'delivered' | 'read' | 'failed' | 'canceled';
-    receiver: string;
-    sender: string;
-    errorDetails?: any;
+    /** `ara_msg_...`, the same value as internalId. */
+    id: string | null;
+    internalId: string | null;
+    status:
+        | 'queued'
+        | 'scheduled'
+        | 'processing'
+        | 'sent'
+        | 'delivered'
+        | 'read'
+        | 'failed'
+        | 'canceled'
+        | 'waiting_balance'
+        | 'waiting_limit';
+    /** True for conversations of a confidential queue: only id, internalId and status are sent. */
+    confidential?: boolean;
+    messageId?: string | null;
+    providerSid?: string | null;
+    receiver?: string;
+    sender?: string;
+    /** Absent when the send failed before becoming a message. */
+    channel?: 'WHATSAPP' | 'SMS' | 'EMAIL';
+    errorDetails?: string | Record<string, unknown> | null;
+    providerErrorCode?: string | null;
 }
 
+/** A confidential conversation only carries id, conversationId and confidential. */
 export interface InboundMessageData {
-    from: string;
-    to: string;
-    body: string;
-    type: 'text' | 'media';
+    /** Provider message id. */
+    id: string;
+    confidential?: boolean;
+    conversationId?: string;
+    from?: string;
+    to?: string;
+    body?: string;
+    type?: 'text' | 'media';
     media_url?: string;
-    sender_name?: string;
+    media_type?: 'text' | 'audio' | 'image' | 'video' | 'document' | 'media';
+    media_content_type?: string | null;
+    transcription_summary?: string | null;
+    sender_name?: string | null;
+    timestamp?: string;
+    provider?: string;
+    reply?: Record<string, unknown>;
+    contacts?: Record<string, unknown>[];
 }
 
-export type RevenueRecoveryWebhookEvent = AraraWebhookEnvelope<RevenueRecoveryData>;
-export type MessageStatusWebhookEvent = AraraWebhookEnvelope<MessageStatusData>;
-export type InboundMessageWebhookEvent = AraraWebhookEnvelope<InboundMessageData>;
-export type AbacatePayWebhookEvent = AraraWebhookEnvelope<any>;
-export type AraraWebhookEvent =
-    | RevenueRecoveryWebhookEvent
-    | MessageStatusWebhookEvent
-    | InboundMessageWebhookEvent
-    | AbacatePayWebhookEvent;
+export type MessageStatusWebhookEvent = AraraWebhookEnvelope<MessageStatusData> & { event: 'message.status_updated' };
+export type InboundMessageWebhookEvent = AraraWebhookEnvelope<InboundMessageData> & { event: 'message.received' };
+export type OtherWebhookEvent = AraraWebhookEnvelope<Record<string, unknown>> & { event: OtherWebhookEventName };
+export type AraraWebhookEvent = MessageStatusWebhookEvent | InboundMessageWebhookEvent | OtherWebhookEvent;

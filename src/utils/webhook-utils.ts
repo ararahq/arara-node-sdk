@@ -1,15 +1,34 @@
 import { createHmac, timingSafeEqual } from 'crypto';
-import { AraraWebhookEvent, RevenueRecoveryWebhookEvent, MessageStatusWebhookEvent, InboundMessageWebhookEvent } from '../types';
+import { AraraWebhookEvent, MessageStatusWebhookEvent, InboundMessageWebhookEvent } from '../types';
 
-const REVENUE_RECOVERY_EVENTS = new Set<string>([
-    'cart.abandoned',
-    'payment.failed',
-    'pix.created',
-    'boleto.due'
-]);
 const MESSAGE_STATUS_EVENT = 'message.status_updated';
 const INBOUND_MESSAGE_EVENT = 'message.received';
-
+const KNOWN_EVENTS = new Set<string>([
+    MESSAGE_STATUS_EVENT,
+    INBOUND_MESSAGE_EVENT,
+    'message.echo',
+    'message.flow_reply',
+    'message.link_clicked',
+    'template.updated',
+    'template.category_changed',
+    'template.quality_updated',
+    'number.status',
+    'number.tier_updated',
+    'number.name_status',
+    'account.review',
+    'account.capability',
+    'charge.pending',
+    'charge.paid',
+    'charge.failed',
+    'charge.canceled',
+    'charge.expired',
+    'charge.sent',
+    'campaign.completed',
+    'conversation.needs_human',
+    'attendance.closed',
+    'attendance.reopened',
+    'webhook.test'
+]);
 const SIGNATURE_PREFIX = 'sha256=';
 const DEFAULT_TOLERANCE_SECONDS = 300;
 
@@ -52,13 +71,6 @@ export class WebhookUtils {
     }
 
     /**
-     * Checks if the payload is a Revenue Recovery event (e.g. Abandoned Cart)
-     */
-    static isRevenueRecoveryEvent(payload: WebhookPayload): payload is RevenueRecoveryWebhookEvent {
-        return REVENUE_RECOVERY_EVENTS.has(payload.event);
-    }
-
-    /**
      * Checks if the payload is a Message Status event
      */
     static isMessageStatusEvent(payload: WebhookPayload): payload is MessageStatusWebhookEvent {
@@ -73,12 +85,9 @@ export class WebhookUtils {
     }
 
     /**
-     * Attempts to identify the event type or returns null if unknown
+     * Returns the payload typed when its event is one the API emits, otherwise null
      */
     static parseEvent(payload: WebhookPayload): AraraWebhookEvent | null {
-        if (this.isRevenueRecoveryEvent(payload)) return payload;
-        if (this.isMessageStatusEvent(payload)) return payload;
-        if (this.isInboundMessageEvent(payload)) return payload;
-        return null;
+        return KNOWN_EVENTS.has(payload.event) ? (payload as AraraWebhookEvent) : null;
     }
 }

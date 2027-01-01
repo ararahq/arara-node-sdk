@@ -85,9 +85,13 @@ export type {
     CampaignDetailResponse,
     CampaignEstimateResponse,
 
-    RevenueRecoveryWebhookEvent,
-    AbacatePayWebhookEvent,
+    AraraWebhookEnvelope,
+    MessageStatusData,
+    InboundMessageData,
     MessageStatusWebhookEvent,
+    InboundMessageWebhookEvent,
+    OtherWebhookEventName,
+    OtherWebhookEvent,
     AraraWebhookEvent
 } from './resources';
 
