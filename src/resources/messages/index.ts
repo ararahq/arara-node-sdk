@@ -44,6 +44,15 @@ export class Messages extends BaseResource {
     }
 
     /**
+     * Every message of a batch sent by the user of the key, not paginated.
+     * GET /v1/messages?batchId={batchId}
+     */
+    async listByBatch(batchId: string): Promise<MessageResponse[]> {
+        const response = await this.client.get<MessageResponse[]>('/v1/messages', { params: { batchId } });
+        return response.data;
+    }
+
+    /**
      * Get a message by its id (the `id` returned by send).
      * GET /v1/messages/{id}
      */
