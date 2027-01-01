@@ -1,6 +1,6 @@
 {
   "name": "@ararahq/sdk",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "publishConfig": {
     "access": "public"
   },
@@ -45,7 +45,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "axios": "^1.13.2"
+    "axios": "^1.23.0"
   },
   "files": [
     "dist",
