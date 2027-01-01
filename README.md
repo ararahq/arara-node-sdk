@@ -25,7 +25,7 @@ const sdk = new NodeSDK({
 });
 ```
 
-`baseUrl` defaults to `https://api.ararahq.com`. All options:
+There is no test mode: every `ara_live_` key sends for real. `baseUrl` defaults to `https://api.ararahq.com`. All options:
 
 ```typescript
 const sdk = new NodeSDK({
@@ -36,11 +36,15 @@ const sdk = new NodeSDK({
 });
 ```
 
-The SDK automatically retries network errors, `5xx` and `429` responses with exponential backoff, honoring the `Retry-After` header when present. Only requests that are safe to replay are retried: `GET`/`PUT`/`DELETE`, and `POST` carrying an `Idempotency-Key`. `messages.send`, `messages.sendBatch` and `campaigns.create` always send one (yours, or a UUID v4 generated per call and reused on every retry), so a retry never duplicates a send or a charge. Set `maxRetries: 0` to disable.
+The SDK automatically retries network errors, `5xx` and `429` responses with exponential backoff, honoring the `Retry-After` header. Only requests that are safe to replay are retried: `GET`/`PUT`/`DELETE`, and `POST` carrying an `Idempotency-Key`. `messages.send`, `messages.sendBatch` and `campaigns.create` always send one (yours, or a UUID v4 generated per call and reused on every retry), so a retry never duplicates a send or a charge. A `429` is given back to you without retrying when `Retry-After` is longer than 30 seconds or the code is `MARKETING_FREQUENCY_EXCEEDED`. Set `maxRetries: 0` to disable.
 
 ## API key permissions
 
-`GET` on contacts, conversations, wallet, smart links, opt-outs and `auth.me()` requires an **ADMIN** key. Keys with only `READ` get `AuthenticationError` (403) on those reads. API keys, user profile and organization webhook are not manageable with an API key; use the dashboard.
+- `READ` is enough to read messages, templates, campaigns, numbers, conversations, contacts and wallet transactions.
+- Writing needs the matching permission: `MESSAGES_SEND` (messages, media), `TEMPLATES_WRITE`, `CAMPAIGNS_SEND`, `CONTACTS_WRITE`.
+- `ADMIN` is needed for `auth.me()`, opt-outs, smart links, auto recharge, number changes and conversation writes (reply, status, window status).
+
+API keys, user profile and webhook configuration are not manageable with an API key; use the dashboard. Some features also depend on the plan (`PlanFeatureLockedError`).
 
 ## Resources
 
@@ -62,12 +66,26 @@ const response = await sdk.messages.send({
   templateVariables: ["John"]
 });
 
-// Template com Mídia (Header de Imagem/PDF)
-const mediaResponse = await sdk.messages.send({
-  receiver: "whatsapp:+5511999998888",
-  templateName: "invoice_ready",
-  templateVariables: ["John", "January"],
-  media_url: "https://your-media.com/invoice.pdf"
+// Upload de arquivo e envio dentro da janela de 24h (body é a legenda)
+const media = await sdk.media.upload(await readFile('invoice.pdf'), {
+  filename: 'invoice.pdf',
+  contentType: 'application/pdf'
+});
+await sdk.messages.send({
+  receiver: "+5511999998888",
+  body: "Sua fatura",
+  mediaUrl: media.url
+});
+
+// SMS e e-mail (apenas body; e-mail aceita subject, html e replyToEmail)
+await sdk.messages.send({ receiver: "+5511999998888", channel: "sms", body: "Seu código é 1234" });
+await sdk.messages.send({ receiver: "cliente@example.com", channel: "email", subject: "Pedido", body: "Saiu para entrega" });
+
+// Template agendado
+await sdk.messages.send({
+  receiver: "+5511999998888",
+  templateName: "reminder",
+  scheduledAt: "2027-02-01T12:00:00Z"
 });
 
 // Mensagem de Sessão (Texto Livre)
@@ -92,8 +110,9 @@ const batch = await sdk.messages.sendBatch({
   messages: [{ receiver: "+5511999998888", variables: ["John"] }]
 });
 
-// Consulta por id
-const message = await sdk.messages.get(response.id);
+// Consulta por id e por lote
+if (response.id) await sdk.messages.get(response.id);
+const sent = await sdk.messages.listByBatch(batch.batchId);
 ```
 
 ### 3. Templates (`sdk.templates`)
@@ -133,18 +152,28 @@ await sdk.optOuts.delete("+5511999998888");
 
 ### 5. Webhook Events
 
+Configure the URL and copy the secret in the dashboard. Verify the signature over the raw body before parsing it. Deliveries can repeat and arrive out of order: dedupe on the `X-Arara-Delivery-Id` header.
+
 ```typescript
-import { AraraWebhookEvent, WebhookUtils } from '@ararahq/sdk';
+import { WebhookUtils } from '@ararahq/sdk';
 import express from 'express';
 
 const app = express();
 
-app.post('/webhook/arara', express.json(), (req, res) => {
-    const event = req.body as AraraWebhookEvent;
+app.post('/webhook/arara', express.raw({ type: 'application/json' }), (req, res) => {
+    const valid = WebhookUtils.verifySignature({
+        payload: req.body,
+        signature: req.header('X-Arara-Signature'),
+        timestamp: req.header('X-Arara-Timestamp'),
+        secret: process.env.ARARA_WEBHOOK_SECRET!
+    });
+    if (!valid) return res.sendStatus(401);
+
+    const event = JSON.parse(req.body.toString());
 
     if (WebhookUtils.isMessageStatusEvent(event)) {
-        const { messageId, status, receiver } = event.data;
-        console.log(`Message ${messageId} to ${receiver}: ${status}`);
+        const { id, status, receiver } = event.data;
+        console.log(`Message ${id} to ${receiver}: ${status}`);
     }
 
     if (WebhookUtils.isInboundMessageEvent(event)) {
@@ -194,7 +223,7 @@ await sdk.campaigns.cancel(campaign.id);
 ### 9. Wallet (`sdk.wallet`)
 
 ```typescript
-const transactions = await sdk.wallet.transactions(0, 20);
+const transactions = await sdk.wallet.transactions(0, 20, { from: '2026-12-01', to: '2026-12-31' });
 const autoRecharge = await sdk.wallet.getAutoRecharge();
 await sdk.wallet.updateAutoRecharge({ enabled: true, threshold: 50, amount: 200 });
 ```
@@ -250,7 +279,7 @@ try {
 | Property | Type | Description |
 | --- | --- | --- |
 | `statusCode` | `number \| undefined` | HTTP status. `undefined` for network errors |
-| `code` | `string` | API error code (e.g. `INSUFFICIENT_FUNDS`). `NETWORK_ERROR` when the request never got a response. A 429 carries `SEND_RATE_LIMITED`, `MARKETING_FREQUENCY_EXCEEDED`, `BATCH_BUSY` or `RATE_LIMIT_EXCEEDED` |
+| `code` | `string` | API error code (e.g. `INSUFFICIENT_FUNDS`), `UNKNOWN_ERROR` when the body has none, `NETWORK_ERROR` when the request never got a response. A 429 carries `SEND_RATE_LIMITED`, `MARKETING_FREQUENCY_EXCEEDED`, `BATCH_BUSY` or `RATE_LIMIT_EXCEEDED` |
 | `message` | `string` | Human-readable message from the API |
 | `details` | `object \| undefined` | Extra context from the API |
 | `retryAfter` | `number \| undefined` | Seconds to wait, from the `Retry-After` header |
@@ -258,7 +287,7 @@ try {
 Two subclasses narrow the common cases:
 
 - `PlanFeatureLockedError` (403 `PLAN_FEATURE_LOCKED`): exposes `feature`, `currentPlan` and `upgradeTo`.
-- `AuthenticationError` (401, or 403 without an error code): the key was rejected (invalid, expired, IP not allowed, missing permission). Exception: `messages.get(id)` on a message owned by another user answers an empty 403, which the SDK raises as a plain `AraraError` with code `RESOURCE_FORBIDDEN`.
+- `AuthenticationError` (401, or 403 from the authentication layer): the key was rejected (invalid, expired, IP not allowed, missing permission) or the route does not accept API keys. Exception: `messages.get(id)` on a message owned by another user answers an empty 403, which the SDK raises as a plain `AraraError` with code `RESOURCE_FORBIDDEN`.
 
 ```typescript
 import { PlanFeatureLockedError, AuthenticationError } from '@ararahq/sdk';
