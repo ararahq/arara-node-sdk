@@ -93,6 +93,7 @@ export { Wallet } from './wallet';
 export type {
     WalletTransactionDTO,
     WalletTransactionPageDTO,
+    WalletPeriod,
     AutoRechargeSettingsDTO,
     UpdateAutoRechargeRequest
 } from './wallet/model';

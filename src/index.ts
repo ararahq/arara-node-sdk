@@ -64,6 +64,7 @@ export type {
 
     WalletTransactionDTO,
     WalletTransactionPageDTO,
+    WalletPeriod,
     AutoRechargeSettingsDTO,
     UpdateAutoRechargeRequest,
 

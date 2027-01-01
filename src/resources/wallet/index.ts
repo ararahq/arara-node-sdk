@@ -1,6 +1,7 @@
 import { BaseResource } from '../base-resource';
 import {
     WalletTransactionPageDTO,
+    WalletPeriod,
     AutoRechargeSettingsDTO,
     UpdateAutoRechargeRequest
 } from './model';
@@ -10,9 +11,9 @@ export class Wallet extends BaseResource {
      * List wallet transactions.
      * GET /v1/wallet/transactions
      */
-    async transactions(page = 0, size = 20): Promise<WalletTransactionPageDTO> {
+    async transactions(page = 0, size = 20, period: WalletPeriod = {}): Promise<WalletTransactionPageDTO> {
         const response = await this.client.get<WalletTransactionPageDTO>('/v1/wallet/transactions', {
-            params: { page, size }
+            params: { page, size, from: period.from, to: period.to }
         });
         return response.data;
     }
