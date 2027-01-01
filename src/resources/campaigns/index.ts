@@ -36,9 +36,9 @@ export class Campaigns extends BaseResource {
      * Estimate campaign cost.
      * GET /v1/campaigns/estimate
      */
-    async estimate(templateName: string, count: number): Promise<CampaignEstimateResponse> {
+    async estimate(templateName: string, count: number, sender?: string): Promise<CampaignEstimateResponse> {
         const response = await this.client.get<CampaignEstimateResponse>('/v1/campaigns/estimate', {
-            params: { templateName, count }
+            params: { templateName, count, sender }
         });
         return response.data;
     }

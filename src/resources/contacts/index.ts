@@ -60,8 +60,8 @@ export class Contacts extends BaseResource {
      * List distinct contact tags.
      * GET /v1/contacts/tags
      */
-    async listTags(): Promise<Record<string, string[]>> {
-        const response = await this.client.get<Record<string, string[]>>('/v1/contacts/tags');
+    async listTags(): Promise<{ tags: string[] }> {
+        const response = await this.client.get<{ tags: string[] }>('/v1/contacts/tags');
         return response.data;
     }
 
@@ -70,7 +70,7 @@ export class Contacts extends BaseResource {
      * GET /v1/contacts/{phone}
      */
     async get(phone: string): Promise<ContactResponse> {
-        const response = await this.client.get<ContactResponse>(`/v1/contacts/${phone}`);
+        const response = await this.client.get<ContactResponse>(contactPath(phone));
         return response.data;
     }
 
@@ -79,7 +79,7 @@ export class Contacts extends BaseResource {
      * PATCH /v1/contacts/{phone}
      */
     async update(phone: string, patch: ContactPatchRequest): Promise<ContactResponse> {
-        const response = await this.client.patch<ContactResponse>(`/v1/contacts/${phone}`, patch);
+        const response = await this.client.patch<ContactResponse>(contactPath(phone), patch);
         return response.data;
     }
 
@@ -88,9 +88,13 @@ export class Contacts extends BaseResource {
      * GET /v1/contacts/{phone}/messages
      */
     async messages(phone: string, limit = 30): Promise<ContactMessagesResponse> {
-        const response = await this.client.get<ContactMessagesResponse>(`/v1/contacts/${phone}/messages`, {
+        const response = await this.client.get<ContactMessagesResponse>(`${contactPath(phone)}/messages`, {
             params: { limit }
         });
         return response.data;
     }
+}
+
+function contactPath(phone: string): string {
+    return `/v1/contacts/${encodeURIComponent(phone)}`;
 }

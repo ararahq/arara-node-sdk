@@ -12,7 +12,7 @@ export const MAX_BATCH_SIZE = 1000;
 
 export class Messages extends BaseResource {
     /**
-     * Send a WhatsApp message. Always carries an Idempotency-Key (caller or generated),
+     * Send a WhatsApp, SMS or email message. Always carries an Idempotency-Key (caller or generated),
      * so automatic retries never duplicate the send.
      * POST /v1/messages
      */
@@ -40,6 +40,15 @@ export class Messages extends BaseResource {
         const response = await this.client.post<BatchMessageResponse>('/v1/messages/batch', payload, {
             headers: idempotencyHeaders(options?.idempotencyKey)
         });
+        return response.data;
+    }
+
+    /**
+     * Every message of a batch sent by the user of the key, not paginated.
+     * GET /v1/messages?batchId={batchId}
+     */
+    async listByBatch(batchId: string): Promise<MessageResponse[]> {
+        const response = await this.client.get<MessageResponse[]>('/v1/messages', { params: { batchId } });
         return response.data;
     }
 

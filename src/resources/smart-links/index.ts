@@ -2,7 +2,8 @@ import { BaseResource } from '../base-resource';
 import {
     CreateWhatsAppSmartLinkRequest,
     UpdateWhatsAppSmartLinkRequest,
-    WhatsAppSmartLinkResponse
+    WhatsAppSmartLinkResponse,
+    SmartLinkStats
 } from './model';
 import { PageParams, PaginatedResponse } from '../pagination';
 
@@ -44,10 +45,8 @@ export class SmartLinks extends BaseResource {
      * Get smart link click stats.
      * GET /v1/smart-links/whatsapp/{id}/stats
      */
-    async stats(id: string): Promise<Record<string, unknown>> {
-        const response = await this.client.get<Record<string, unknown>>(
-            `/v1/smart-links/whatsapp/${id}/stats`
-        );
+    async stats(id: string): Promise<SmartLinkStats> {
+        const response = await this.client.get<SmartLinkStats>(`/v1/smart-links/whatsapp/${id}/stats`);
         return response.data;
     }
 }

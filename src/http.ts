@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { AraraError, AraraErrorParams, AuthenticationError, PlanFeatureLockedError } from './errors';
 
 export const DEFAULT_MAX_RETRIES = 3;
@@ -15,6 +15,8 @@ const PLAN_FEATURE_LOCKED_CODE = 'PLAN_FEATURE_LOCKED';
 const IDEMPOTENCY_KEY_HEADER = 'Idempotency-Key';
 const SAFE_METHODS = new Set(['get', 'head', 'options', 'put', 'delete']);
 const KEYED_REPLAY_METHOD = 'post';
+const ERROR_CODE_SHAPE = /^[A-Za-z0-9_.-]+$/;
+const MARKETING_FREQUENCY_CODE = 'MARKETING_FREQUENCY_EXCEEDED';
 const RESOURCE_FORBIDDEN_CODE = 'RESOURCE_FORBIDDEN';
 const MESSAGE_BY_ID_PATH = /^(?:https?:\/\/[^/]+)?(?:\/api)?\/v1\/messages\/[^/?]+(?:\?.*)?$/;
 
@@ -32,9 +34,30 @@ function isErrorEnvelope(data: unknown): data is { error: ErrorEnvelopeBody } {
     return isRecord(data) && isRecord(data.error);
 }
 
+/**
+ * Shapes with `error` as text: `{ error: "text" }`, `{ error: "code", message: "text" }` and the
+ * authentication filter body `{ timestamp, status, error: "Forbidden", path }`.
+ */
+function parseTextError(data: unknown): ErrorEnvelopeBody {
+    if (!isRecord(data) || typeof data.error !== 'string' || data.error === '') {
+        return {};
+    }
+    if (isAuthFilterBody(data)) {
+        return { message: data.error };
+    }
+    return {
+        code: ERROR_CODE_SHAPE.test(data.error) ? data.error : undefined,
+        message: typeof data.message === 'string' ? data.message : data.error
+    };
+}
+
+function isAuthFilterBody(data: unknown): boolean {
+    return isRecord(data) && typeof data.status === 'number' && typeof data.path === 'string';
+}
+
 function parseErrorEnvelope(data: unknown): ErrorEnvelopeBody {
     if (!isErrorEnvelope(data)) {
-        return {};
+        return parseTextError(data);
     }
 
     const error = data.error;
@@ -82,7 +105,7 @@ export function toAraraError(error: AxiosError): AraraError {
         message: envelope.message ?? error.message ?? `Request failed with status ${response.status}`,
         details: envelope.details,
         retryAfter: parseRetryAfterSeconds(response.headers?.['retry-after'])
-    }, envelope.code);
+    }, isKeyRejection(response.status, response.data, envelope));
 }
 
 /**
@@ -98,12 +121,19 @@ function isForeignMessageLookup(error: AxiosError, status: number, data: unknown
         && MESSAGE_BY_ID_PATH.test(error.config?.url ?? '');
 }
 
-function buildTypedError(params: AraraErrorParams, envelopeCode: string | undefined): AraraError {
-    if (params.statusCode === FORBIDDEN_STATUS && envelopeCode === PLAN_FEATURE_LOCKED_CODE) {
+/** A 403 is about the key when no handler wrote it: the filter body, or a body with no error at all. */
+function isKeyRejection(status: number, data: unknown, parsed: ErrorEnvelopeBody): boolean {
+    if (status !== FORBIDDEN_STATUS || parsed.code !== undefined) {
+        return false;
+    }
+    return isAuthFilterBody(data) || parsed.message === undefined;
+}
+
+function buildTypedError(params: AraraErrorParams, keyRejected: boolean): AraraError {
+    if (params.statusCode === FORBIDDEN_STATUS && params.code === PLAN_FEATURE_LOCKED_CODE) {
         return new PlanFeatureLockedError(params);
     }
-    const isKeyRejection = params.statusCode === FORBIDDEN_STATUS && envelopeCode === undefined;
-    if (params.statusCode === UNAUTHORIZED_STATUS || isKeyRejection) {
+    if (params.statusCode === UNAUTHORIZED_STATUS || keyRejected) {
         return new AuthenticationError(params);
     }
     return new AraraError(params);
@@ -133,11 +163,26 @@ export function isReplayableRequest(config: InternalAxiosRequestConfig): boolean
 }
 
 export function isRetryableError(error: AxiosError): boolean {
+    if (error.code === AxiosError.ERR_CANCELED) {
+        return false;
+    }
     if (!error.response) {
         return true;
     }
     const status = error.response.status;
-    return status === RATE_LIMIT_STATUS || status >= SERVER_ERROR_THRESHOLD;
+    if (status === RATE_LIMIT_STATUS) {
+        return isShortRateLimit(error.response);
+    }
+    return status >= SERVER_ERROR_THRESHOLD;
+}
+
+/** Limits that last hours, or that only a human should decide to repeat, go back to the caller. */
+function isShortRateLimit(response: AxiosResponse): boolean {
+    if (parseErrorEnvelope(response.data).code === MARKETING_FREQUENCY_CODE) {
+        return false;
+    }
+    const retryAfter = parseRetryAfterSeconds(response.headers?.['retry-after']);
+    return retryAfter === undefined || retryAfter * 1000 <= MAX_RETRY_DELAY_MS;
 }
 
 export function computeRetryDelayMs(attempt: number, retryAfterSeconds?: number): number {

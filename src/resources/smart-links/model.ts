@@ -22,3 +22,8 @@ export interface WhatsAppSmartLinkResponse {
     createdAt: string | null;
     clicks: number;
 }
+
+export interface SmartLinkStats {
+    linkId: string;
+    totalClicks: number;
+}

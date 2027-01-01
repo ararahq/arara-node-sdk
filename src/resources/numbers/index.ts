@@ -1,5 +1,13 @@
 import { BaseResource } from '../base-resource';
-import { NumbersResponseDTO, UpdateNumberRequest, RequestNumberRequest } from './model';
+import {
+    NumbersResponseDTO,
+    UpdateNumberRequest,
+    RequestNumberRequest,
+    RequestNumberResponse,
+    NumberRequest,
+    NumberSyncResponse,
+    NumberWarming
+} from './model';
 
 export class Numbers extends BaseResource {
     /**
@@ -15,11 +23,8 @@ export class Numbers extends BaseResource {
      * Update a number.
      * PATCH /v1/organizations/me/numbers/{id}
      */
-    async update(id: string, request: UpdateNumberRequest): Promise<Record<string, unknown>> {
-        const response = await this.client.patch<Record<string, unknown>>(
-            `/v1/organizations/me/numbers/${id}`,
-            request
-        );
+    async update(id: string, request: UpdateNumberRequest): Promise<{ status: string }> {
+        const response = await this.client.patch<{ status: string }>(`/v1/organizations/me/numbers/${id}`, request);
         return response.data;
     }
 
@@ -27,22 +32,16 @@ export class Numbers extends BaseResource {
      * Deactivate a number.
      * DELETE /v1/organizations/me/numbers/{id}
      */
-    async delete(id: string): Promise<Record<string, unknown>> {
-        const response = await this.client.delete<Record<string, unknown>>(
-            `/v1/organizations/me/numbers/${id}`
-        );
-        return response.data;
+    async delete(id: string): Promise<void> {
+        await this.client.delete(`/v1/organizations/me/numbers/${id}`);
     }
 
     /**
      * Request a new dedicated number.
      * POST /v1/organizations/me/numbers/request
      */
-    async request(request: RequestNumberRequest): Promise<Record<string, unknown>> {
-        const response = await this.client.post<Record<string, unknown>>(
-            '/v1/organizations/me/numbers/request',
-            request
-        );
+    async request(request: RequestNumberRequest): Promise<RequestNumberResponse> {
+        const response = await this.client.post<RequestNumberResponse>('/v1/organizations/me/numbers/request', request);
         return response.data;
     }
 
@@ -50,10 +49,8 @@ export class Numbers extends BaseResource {
      * List number provisioning requests.
      * GET /v1/organizations/me/numbers/requests
      */
-    async listRequests(): Promise<Record<string, unknown>[]> {
-        const response = await this.client.get<Record<string, unknown>[]>(
-            '/v1/organizations/me/numbers/requests'
-        );
+    async listRequests(): Promise<NumberRequest[]> {
+        const response = await this.client.get<NumberRequest[]>('/v1/organizations/me/numbers/requests');
         return response.data;
     }
 
@@ -61,10 +58,8 @@ export class Numbers extends BaseResource {
      * Sync a number's health from the provider.
      * POST /v1/organizations/me/numbers/{id}/sync
      */
-    async sync(id: string): Promise<Record<string, unknown>> {
-        const response = await this.client.post<Record<string, unknown>>(
-            `/v1/organizations/me/numbers/${id}/sync`
-        );
+    async sync(id: string): Promise<NumberSyncResponse> {
+        const response = await this.client.post<NumberSyncResponse>(`/v1/organizations/me/numbers/${id}/sync`);
         return response.data;
     }
 
@@ -72,10 +67,8 @@ export class Numbers extends BaseResource {
      * Get warming recommendations for a number.
      * GET /v1/organizations/me/numbers/{id}/warming
      */
-    async warming(id: string): Promise<Record<string, unknown>> {
-        const response = await this.client.get<Record<string, unknown>>(
-            `/v1/organizations/me/numbers/${id}/warming`
-        );
+    async warming(id: string): Promise<NumberWarming> {
+        const response = await this.client.get<NumberWarming>(`/v1/organizations/me/numbers/${id}/warming`);
         return response.data;
     }
 }

@@ -8,7 +8,7 @@ export interface AraraErrorParams {
 
 /**
  * Typed error thrown by the SDK for every failed request.
- * Parses the Arara API error envelope: { "error": { "code", "message", "details" } }.
+ * Parses the API error bodies: `{ error: { code, message, details } }` and the ones where `error` is text.
  * retryAfter is in seconds, present when the API returns a Retry-After header.
  */
 export class AraraError extends Error {

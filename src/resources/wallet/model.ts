@@ -6,6 +6,11 @@ export interface WalletTransactionDTO {
     referenceId: string | null;
     mode: string;
     createdAt: string | null;
+    hasReceipt: boolean;
+    fxRate: number | null;
+    fxQuoteRate: number | null;
+    fxQuotedAt: string | null;
+    fxIofRate: number | null;
 }
 
 export interface WalletTransactionPageDTO {
@@ -28,4 +33,10 @@ export interface UpdateAutoRechargeRequest {
     enabled?: boolean;
     threshold?: number;
     amount?: number;
+}
+
+/** Days as `YYYY-MM-DD`, both included. */
+export interface WalletPeriod {
+    from?: string;
+    to?: string;
 }

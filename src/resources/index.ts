@@ -6,12 +6,13 @@ export type { Pagination, PaginatedResponse, PageParams } from './pagination';
 export { Campaigns } from './campaigns';
 export type {
     CampaignContactRequest,
-    CampaignAbConfig,
     CampaignRequest,
     CampaignResponse,
     CampaignListItem,
     CampaignListResponse,
     CampaignDetailResponse,
+    CampaignMarketCost,
+    CampaignMessagingLimit,
     CampaignEstimateResponse
 } from './campaigns/model';
 
@@ -33,11 +34,16 @@ export type {
 export { Conversations } from './conversations';
 export type { ConversationReplyRequest } from './conversations/model';
 
+export { Media } from './media';
+export type { MediaUploadOptions, MediaUploadResponse } from './media/model';
+
 export { Messages } from './messages';
 export type {
     SendMessageRequest,
     SendMessageOptions,
     MessageResponse,
+    MessageStatus,
+    MessageTimes,
     BatchMessageItem,
     BatchMessageRequest,
     BatchMessageResponse,
@@ -50,7 +56,11 @@ export type {
     NumbersSlotDTO,
     NumbersResponseDTO,
     UpdateNumberRequest,
-    RequestNumberRequest
+    RequestNumberRequest,
+    RequestNumberResponse,
+    NumberRequest,
+    NumberSyncResponse,
+    NumberWarming
 } from './numbers/model';
 
 export { OptOuts } from './opt-outs';
@@ -60,7 +70,8 @@ export { SmartLinks } from './smart-links';
 export type {
     CreateWhatsAppSmartLinkRequest,
     UpdateWhatsAppSmartLinkRequest,
-    WhatsAppSmartLinkResponse
+    WhatsAppSmartLinkResponse,
+    SmartLinkStats
 } from './smart-links/model';
 
 export { Templates } from './templates';
@@ -74,7 +85,8 @@ export type {
     TemplateAnalyticsParams,
     TemplateAnalytics,
     TemplateAnalyticsSummary,
-    CarouselCard
+    CarouselCard,
+    TemplateNumber
 } from './templates/model';
 
 
@@ -82,14 +94,19 @@ export { Wallet } from './wallet';
 export type {
     WalletTransactionDTO,
     WalletTransactionPageDTO,
+    WalletPeriod,
     AutoRechargeSettingsDTO,
     UpdateAutoRechargeRequest
 } from './wallet/model';
 
 export type {
-    RevenueRecoveryWebhookEvent,
-    AbacatePayWebhookEvent,
+    AraraWebhookEnvelope,
+    MessageStatusData,
+    InboundMessageData,
     MessageStatusWebhookEvent,
+    InboundMessageWebhookEvent,
+    OtherWebhookEventName,
+    OtherWebhookEvent,
     AraraWebhookEvent
 } from './webhooks/model';
 

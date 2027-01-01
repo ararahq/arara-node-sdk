@@ -1,3 +1,5 @@
+import type { MessageTimes } from '../messages/model';
+
 export interface ContactRequest {
     name: string;
     phone: string;
@@ -81,6 +83,8 @@ export interface ContactMessageItem {
     templateName: string | null;
     body: string | null;
     createdAt: string;
+    contacts: Record<string, unknown>[] | null;
+    times: MessageTimes;
 }
 
 export interface ContactMessagesResponse {
