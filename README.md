@@ -42,7 +42,8 @@ The SDK automatically retries network errors, `5xx` and `429` responses with exp
 
 - `READ` is enough to read messages, templates, campaigns, numbers, conversations, contacts and wallet transactions.
 - Writing needs the matching permission: `MESSAGES_SEND` (messages, media), `TEMPLATES_WRITE`, `CAMPAIGNS_SEND`, `CONTACTS_WRITE`.
-- `ADMIN` is needed for `auth.me()`, opt-outs, smart links, auto recharge, number changes and conversation writes (reply, status, window status).
+- `ADMIN` is needed for `auth.me()`, opt-outs, smart links, reading auto recharge, number changes and conversation writes (reply, status, window status).
+- Only a signed-in person can change auto-recharge: the API refuses this write to API keys (`403 DASHBOARD_ONLY`). Change it in the dashboard.
 
 API keys, user profile and webhook configuration are not manageable with an API key; use the dashboard. Some features also depend on the plan (`PlanFeatureLockedError`).
 
@@ -225,6 +226,7 @@ await sdk.campaigns.cancel(campaign.id);
 ```typescript
 const transactions = await sdk.wallet.transactions(0, 20, { from: '2026-12-01', to: '2026-12-31' });
 const autoRecharge = await sdk.wallet.getAutoRecharge();
+// Refused to API keys (403 DASHBOARD_ONLY): only a signed-in person changes it.
 await sdk.wallet.updateAutoRecharge({ enabled: true, threshold: 50, amount: 200 });
 ```
 

@@ -30,6 +30,9 @@ export class Wallet extends BaseResource {
     /**
      * Update auto-recharge settings.
      * PATCH /v1/wallet/auto-recharge
+     *
+     * Only a signed-in person can change this: the API refuses it to API keys
+     * (403 DASHBOARD_ONLY). Change it in the dashboard.
      */
     async updateAutoRecharge(request: UpdateAutoRechargeRequest): Promise<AutoRechargeSettingsDTO> {
         const response = await this.client.patch<AutoRechargeSettingsDTO>('/v1/wallet/auto-recharge', request);
