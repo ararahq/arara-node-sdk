@@ -77,12 +77,13 @@ export type {
     WhatsAppSmartLinkResponse,
 
     CampaignContactRequest,
-    CampaignAbConfig,
     CampaignRequest,
     CampaignResponse,
     CampaignListItem,
     CampaignListResponse,
     CampaignDetailResponse,
+    CampaignMarketCost,
+    CampaignMessagingLimit,
     CampaignEstimateResponse,
 
     AraraWebhookEnvelope,

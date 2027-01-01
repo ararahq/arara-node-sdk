@@ -3,21 +3,11 @@ export interface CampaignContactRequest {
     variables?: string[];
 }
 
-export interface CampaignAbConfig {
-    variantBTemplateName: string;
-    metric?: string;
-    samplePct?: number;
-    splitPct?: number;
-    decisionWindowMinutes?: number;
-    autopilot?: boolean;
-}
-
 export interface CampaignRequest {
     name: string;
     templateName: string;
     sender?: string;
     contacts: CampaignContactRequest[];
-    abTest?: CampaignAbConfig;
     /** ISO-8601. Omitted or null dispatches now; set creates the campaign as SCHEDULED. */
     scheduledAt?: string | null;
 }
@@ -40,8 +30,12 @@ export interface CampaignListItem {
     sentCount: number;
     deliveredCount: number;
     readCount: number;
+    failedCount: number;
     totalCost: number;
+    scheduledAt: string | null;
     createdAt: string | null;
+    /** Null on old campaigns without a sender. */
+    senderNumber: string | null;
 }
 
 export interface CampaignListResponse {
@@ -60,12 +54,14 @@ export interface CampaignDetailResponse {
     sentCount: number;
     deliveredCount: number;
     readCount: number;
+    failedCount: number;
     clickedCount: number;
     convertedCount: number;
     convertedValue: number;
     replyCount: number;
     holdoutCount: number;
     blockedCount: number;
+    blockReasons: { motivo: string; quantidade: number }[];
     refundCount: number;
     refundValue: number;
     totalCost: number;
@@ -75,6 +71,24 @@ export interface CampaignDetailResponse {
     createdAt: string | null;
 }
 
+export interface CampaignMarketCost {
+    market: string;
+    count: number;
+    unitPrice: number;
+    metaCostUnit: number;
+    subtotal: number;
+}
+
+export interface CampaignMessagingLimit {
+    number: string;
+    tier: string;
+    limit: number;
+    usedLast24h: number;
+    remaining: number;
+    split: Record<string, unknown>[];
+    deferred: Record<string, unknown> | null;
+}
+
 export interface CampaignEstimateResponse {
     templateCategory: string;
     recipientCount: number;
@@ -82,4 +96,6 @@ export interface CampaignEstimateResponse {
     araraFee: number;
     unitPrice: number;
     totalCost: number;
+    markets: CampaignMarketCost[];
+    messagingLimit: CampaignMessagingLimit | null;
 }

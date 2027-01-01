@@ -6,12 +6,13 @@ export type { Pagination, PaginatedResponse, PageParams } from './pagination';
 export { Campaigns } from './campaigns';
 export type {
     CampaignContactRequest,
-    CampaignAbConfig,
     CampaignRequest,
     CampaignResponse,
     CampaignListItem,
     CampaignListResponse,
     CampaignDetailResponse,
+    CampaignMarketCost,
+    CampaignMessagingLimit,
     CampaignEstimateResponse
 } from './campaigns/model';
 
