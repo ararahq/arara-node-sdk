@@ -70,7 +70,8 @@ export { SmartLinks } from './smart-links';
 export type {
     CreateWhatsAppSmartLinkRequest,
     UpdateWhatsAppSmartLinkRequest,
-    WhatsAppSmartLinkResponse
+    WhatsAppSmartLinkResponse,
+    SmartLinkStats
 } from './smart-links/model';
 
 export { Templates } from './templates';
