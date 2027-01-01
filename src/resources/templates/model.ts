@@ -12,6 +12,8 @@ export interface Template {
     rejectionReason?: string | null;
     availableForSending: boolean;
     unavailableReason?: string | null;
+    wabaId: string | null;
+    numbers: TemplateNumber[];
     bodyPreview: string | null;
     /** Provider structure as a JSON object (empty object when unparseable). */
     structureJson: Record<string, unknown>;
@@ -22,9 +24,16 @@ export interface Template {
     updatedAt: string | null;
 }
 
+export interface TemplateNumber {
+    id: string;
+    phoneNumber: string;
+    label: string;
+    isDefault: boolean;
+}
+
 export interface CreateTemplateRequest {
     name: string;
-    category: 'UTILITY' | 'MARKETING' | 'AUTHENTICATION';
+    category: 'UTILITY' | 'MARKETING' | 'AUTHENTICATION' | 'TRANSACTIONAL';
     /** Defaults to `pt_BR`. */
     language?: string;
     body: string;
@@ -36,6 +45,8 @@ export interface CreateTemplateRequest {
     variableExamples?: string[];
     /** 2 to 10 cards, each with media, body and up to 2 buttons. */
     carouselCards?: CarouselCard[];
+    /** Number whose WhatsApp account the template is created in. */
+    numberId?: string;
 }
 
 export interface CarouselCard {
@@ -54,18 +65,17 @@ export interface TemplateButton {
     flowId?: string;
 }
 
-export interface TemplateResponse {
-    id: string;
-    name: string;
-}
+/** Answer of POST /v1/templates: the created template. */
+export type TemplateResponse = Template;
 
 export interface TemplateStatus {
     status: string;
     rejectionReason?: string | null;
-    category: string;
+    category: string | null;
 }
 
 export interface ListTemplatesParams {
+    numberId?: string;
     name?: string;
     status?: string;
     page?: number;

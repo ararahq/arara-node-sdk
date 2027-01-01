@@ -42,6 +42,7 @@ export type {
     TemplateAnalytics,
     TemplateAnalyticsSummary,
     CarouselCard,
+    TemplateNumber,
     OptOutRequest,
     OptOutItem,
     OptOutList,

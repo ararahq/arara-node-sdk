@@ -84,7 +84,8 @@ export type {
     TemplateAnalyticsParams,
     TemplateAnalytics,
     TemplateAnalyticsSummary,
-    CarouselCard
+    CarouselCard,
+    TemplateNumber
 } from './templates/model';
 
 
