@@ -4,6 +4,7 @@ import { DEFAULT_MAX_RETRIES, setupInterceptors } from './http';
 
 import { Auth } from './resources/auth';
 import { Messages } from './resources/messages';
+import { Media } from './resources/media';
 import { Templates } from './resources/templates';
 import { OptOuts } from './resources/opt-outs';
 import { Contacts } from './resources/contacts';
@@ -20,6 +21,8 @@ export type {
     Pagination,
     PaginatedResponse,
     PageParams,
+    MediaUploadOptions,
+    MediaUploadResponse,
     SendMessageRequest,
     SendMessageOptions,
     MessageResponse,
@@ -95,6 +98,7 @@ export class NodeSDK {
 
     public auth: Auth;
     public messages: Messages;
+    public media: Media;
     public templates: Templates;
     public optOuts: OptOuts;
     public contacts: Contacts;
@@ -128,6 +132,7 @@ export class NodeSDK {
 
         this.auth = new Auth(this.client);
         this.messages = new Messages(this.client);
+        this.media = new Media(this.client);
         this.templates = new Templates(this.client);
         this.optOuts = new OptOuts(this.client);
         this.contacts = new Contacts(this.client);
@@ -151,6 +156,7 @@ export { Auth } from './resources/auth';
 export { OptOuts } from './resources/opt-outs';
 export { Messages, MAX_BATCH_SIZE } from './resources/messages';
 export { Templates } from './resources/templates';
+export { Media } from './resources/media';
 
 export { WebhookUtils } from './utils/webhook-utils';
 export { AraraError, AuthenticationError, PlanFeatureLockedError } from './errors';

@@ -33,6 +33,9 @@ export type {
 export { Conversations } from './conversations';
 export type { ConversationReplyRequest } from './conversations/model';
 
+export { Media } from './media';
+export type { MediaUploadOptions, MediaUploadResponse } from './media/model';
+
 export { Messages } from './messages';
 export type {
     SendMessageRequest,
